@@ -1,0 +1,15 @@
+.category-button {
+  padding: 2px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  text-align: center;
+  min-width: 30px;
+}
+
+.category-button:hover {
+  background-color: rgb(255 255 255 / 5%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #03dd6c;
+}

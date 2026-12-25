@@ -1,0 +1,36 @@
+.playing-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 20px;
+}
+
+.playing-icon span {
+  width: 2px;
+  height: 4px;
+  border-radius: 2px;
+  background: #03dd6c;
+  animation: playing 0.5s ease-in-out infinite alternate;
+}
+
+.playing-icon span:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.playing-icon span:nth-child(2) {
+  animation-delay: 0.1s;
+}
+
+.playing-icon span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes playing {
+  from {
+    height: 3px;
+  }
+  to {
+    height: 8px;
+  }
+}

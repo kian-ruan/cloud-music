@@ -1,0 +1,32 @@
+.lyrics-container {
+  height: 330px;
+  overflow-y: scroll;
+  text-align: center;
+  scrollbar-width: none;
+  padding-left: 12px;
+}
+
+.lyrics-container::-webkit-scrollbar {
+  display: none;
+}
+
+.lyrics-container .lyric {
+  color: #777;
+  font-size: 11px;
+  padding: 8px 0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.lyrics-container .lyric:hover{
+  color: #A99AA1;
+}
+.lyrics-container .lyric.active {
+  color: #03dd6c!important;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.lyrics-container .lyric.passed {
+  color: #aaa;
+}

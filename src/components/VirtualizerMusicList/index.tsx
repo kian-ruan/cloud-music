@@ -1,0 +1,192 @@
+import { MoreMenu, type MenuItem } from "@/baseUi/MoreMenu";
+import { PLAY_LIST_KEY, type PlayListKeyType } from "@/constant";
+import { usePlayeListStore } from "@/stores/usePlayListStore";
+import { usePlayerStore } from "@/stores/usePlayerStore";
+import { cn } from "@/utils/cn";
+import { downloadLyricsById, downloadMusicById } from "@/utils/download";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useLockFn } from "ahooks";
+import type { Song } from "amplitudejs";
+import {
+  AArrowDown,
+  CloudDownload,
+  Ellipsis,
+  Heart,
+  Pause,
+  Play,
+} from "lucide-react";
+import { Empty } from "../Empty";
+import { PlayingIcon } from "../PlayingIcon";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+
+const SONG_ROW_HEIGHT = 32;
+const SONG_ROW_GAP = 8;
+
+type VirtualizerMusicListProps = {
+  songs: Song[];
+  playlistKey?: PlayListKeyType;
+  onPlaySong: (song: Song) => void;
+  emptyTitle?: string;
+  scrollToPlayingSong?: boolean;
+  customizeMenuItems?: (song: Song, defaultItems: MenuItem[]) => MenuItem[];
+};
+
+export function VirtualizerMusicList({
+  songs,
+  playlistKey = PLAY_LIST_KEY.DEFAULT,
+  onPlaySong,
+  emptyTitle,
+  scrollToPlayingSong = false,
+  customizeMenuItems,
+}: VirtualizerMusicListProps) {
+  const playSongId = usePlayerStore((state) =>
+    state.playingPlaylistKey === playlistKey
+      ? state.playingSong?.id
+      : undefined,
+  );
+  const isPlaying = usePlayerStore((state) => state.isPlaying);
+  const favoriteSongs = usePlayeListStore((state) => state.favoriteSongs);
+  const toggleFavoriteSong = usePlayeListStore(
+    (state) => state.toggleFavoriteSong,
+  );
+  const favoriteSongIds = useMemo(
+    () => new Set(favoriteSongs.map(({ id }) => id)),
+    [favoriteSongs],
+  );
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const getSongKey = useCallback(
+    (index: number) => songs[index]?.id ?? `missing-${index}`,
+    [songs],
+  );
+  const virtualizer = useVirtualizer<HTMLDivElement, HTMLLIElement>({
+    count: songs.length,
+    getScrollElement: () => scrollRef.current,
+    getItemKey: getSongKey,
+    estimateSize: () => SONG_ROW_HEIGHT,
+    gap: SONG_ROW_GAP,
+    overscan: 5,
+  });
+  const activeSongIndex = useMemo(
+    () =>
+      scrollToPlayingSong
+        ? songs.findIndex((song) => song.id === playSongId)
+        : -1,
+    [songs, playSongId, scrollToPlayingSong],
+  );
+
+  useEffect(() => {
+    if (activeSongIndex >= 0) {
+      virtualizer.scrollToIndex(activeSongIndex, {
+        align: "auto",
+        behavior: "smooth",
+      });
+    }
+  }, [activeSongIndex, playSongId, virtualizer]);
+
+  const handleDownloadMusic = useLockFn(
+    async ({ id, name = "", artist = "" }: Song) => {
+      await downloadMusicById({ id, name, artist });
+    },
+  );
+  const handleDownloadLyrics = useLockFn(
+    async ({ id, name = "", artist = "" }: Song) => {
+      await downloadLyricsById({ id, name, artist });
+    },
+  );
+
+  return (
+    <div ref={scrollRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+      {songs.length === 0 ? (
+        emptyTitle && <Empty title={emptyTitle} className="h-full" />
+      ) : (
+        <ul
+          role="list"
+          className="relative"
+          style={{ height: virtualizer.getTotalSize() }}
+        >
+          {virtualizer.getVirtualItems().map(({ key, index, start, size }) => {
+            const song = songs[index];
+            if (!song) return null;
+
+            const { id, name, artist } = song;
+            const isFavorite = favoriteSongIds.has(id);
+            const isActive = playSongId === id;
+            const isPlayingSong = isActive && isPlaying;
+            const songTitle = `${name} - ${artist}`;
+            const menuItems: MenuItem[] = [
+              {
+                key: "favorite",
+                label: isFavorite ? "取消收藏" : "添加到收藏",
+                icon: (
+                  <Heart
+                    size={15}
+                    fill={isFavorite ? "#03dd6c" : "transparent"}
+                    className={isFavorite ? "text-[#03dd6c]" : undefined}
+                  />
+                ),
+                onClick: () => toggleFavoriteSong(song),
+              },
+              {
+                key: "download",
+                label: "下载歌曲",
+                icon: <CloudDownload size={15} />,
+                onClick: () => handleDownloadMusic(song),
+              },
+              {
+                key: "download-lyrics",
+                label: "下载歌词",
+                icon: <AArrowDown size={15} />,
+                onClick: () => handleDownloadLyrics(song),
+              },
+            ];
+
+            return (
+              <li
+                key={key}
+                aria-posinset={index + 1}
+                aria-setsize={songs.length}
+                style={{ top: start, height: size }}
+                className={cn(
+                  "absolute inset-x-0 flex items-center justify-between gap-2 px-2 py-1 hover:bg-[#FFF]/10 rounded-[4px] cursor-pointer group/music-item",
+                  isActive && "bg-[#FFF]/10",
+                )}
+                onDoubleClick={() => onPlaySong(song)}
+              >
+                {isPlayingSong ? (
+                  <PlayingIcon className="group-hover/music-item:hidden! w-[20px] h-[20px]" />
+                ) : (
+                  <span className="flex items-center justify-center shrink-0 group-hover/music-item:hidden w-[20px] h-[20px]">
+                    {index + 1}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="shrink-0 px-1! py-0.5! rounded-[4px] cursor-pointer group-hover/music-item:block hidden w-[20px] h-[20px] hover:opacity-80"
+                  aria-label={isPlayingSong ? "暂停" : "播放"}
+                  onClick={() => onPlaySong(song)}
+                >
+                  {isPlayingSong ? (
+                    <Pause fill="#A99AA1" size={14} strokeWidth={2} />
+                  ) : (
+                    <Play fill="#A99AA1" size={14} strokeWidth={2} />
+                  )}
+                </button>
+                <span className="flex-1 min-w-0 truncate" title={songTitle}>
+                  {songTitle}
+                </span>
+                <MoreMenu
+                  placement="bottom-end"
+                  items={customizeMenuItems?.(song, menuItems) ?? menuItems}
+                >
+                  <span className="shrink-0 px-1! py-0.5! rounded-[4px] cursor-pointer w-[20px] h-[20px] hover:bg-[#FFF]/10 hover:text-[#03dd6c]">
+                    <Ellipsis fill="#A99AA1" size={14} strokeWidth={2} />
+                  </span>
+                </MoreMenu>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
