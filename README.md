@@ -2,6 +2,8 @@
 
 云音乐是一个运行在浏览器中的在线音乐播放器，支持在桌面端和移动端搜索、浏览和播放音乐。歌曲来源于 [歌曲宝](https://gequbao.cc)（gequbao.cc）。**本项目仅用于个人娱乐体验，不作商业用途。**
 
+**在线体验：** [https://kian-ruan.github.io/cloud-music/](https://kian-ruan.github.io/cloud-music/)
+
 关键词：云音乐、在线音乐播放器、歌曲宝、gequbao、gequbao.cc、网页听歌、歌词同步。
 
 ## 主要功能
@@ -21,9 +23,11 @@
 
 ### 移动端
 
-窄屏下可横向滑动切换内容面板，下图展示播放器、同步歌词和播放队列。
+窄屏下可横向滑动切换内容面板，下图展示分类、歌曲列表与播放器。
 
-<img src="./src/assets/mobile-screenshot.png" alt="移动端云音乐播放器：播放控件、同步歌词和播放队列" width="320">
+| 播放器 | 分类 | 歌曲列表 |
+| :---: | :---: | :---: |
+| <img src="./src/assets/mobile-screenshot.png" alt="移动端：分类与发现" width="240"> | <img src="./src/assets/mobile-screenshot2.png" alt="移动端：歌曲列表" width="240"> | <img src="./src/assets/mobile-screenshot3.png" alt="移动端：播放器与歌词" width="240"> |
 
 ## 技术栈
 
