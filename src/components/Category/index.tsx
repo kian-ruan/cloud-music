@@ -21,7 +21,7 @@ export function Category(props: CategoryProps) {
     onSelectCategory?.(keyword);
   };
   return (
-    <div className="flex flex-col gap-3 h-full">
+    <div className="flex flex-col gap-3 h-full category-list-wrap">
       <CategoryWangyiyun
         onSearchComplete={onSearchComplete}
         onSearchStart={onSearchStart}

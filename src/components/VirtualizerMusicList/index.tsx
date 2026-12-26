@@ -115,6 +115,18 @@ export function VirtualizerMusicList({
             const songTitle = `${name} - ${artist}`;
             const menuItems: MenuItem[] = [
               {
+                key: "play",
+                label: isPlayingSong ? "暂停播放" : "立即播放",
+                icon: (
+                  isPlayingSong ? (
+                    <Pause  size={14} strokeWidth={2} />
+                  ) : (
+                    <Play size={14} strokeWidth={2} />
+                  )
+                ),
+                onClick: () => onPlaySong(song),
+              },
+              {
                 key: "favorite",
                 label: isFavorite ? "取消收藏" : "添加到收藏",
                 icon: (

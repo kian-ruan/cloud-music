@@ -164,7 +164,7 @@ export function Player() {
   const isFavorite = isFavoriteSong(playingSong as Song);
 
   return (
-    <div className="player-section">
+    <div className="player-section min-w-[360px] flex-1">
       <div className="current-song relative flex items-center justify-between">
         <div className="flex flex-col items-center justify-center w-[50%]">
           <div className="flex-col items-center justify-center w-full">
@@ -179,8 +179,8 @@ export function Player() {
               />
             </div>
             <div className="current-info flex-col flex  flex-1 gap-1 justify-center h-12">
-              <span className="text-center line-clamp-2">{playingSong?.name}</span>
-              <span className="text-[12px]! text-center line-clamp-2">
+              <span className="text-center">{playingSong?.name}</span>
+              <span className="text-[12px]! text-center">
                 {playingSong?.artist}
               </span>
             </div>

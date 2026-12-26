@@ -40,19 +40,17 @@ export function SearchMusic(props: SearchMusicProps) {
     onSearchComplete?.(songs as Song[]);
   };
   return (
-    <form className="search-container" onSubmit={handleSearch}>
-      <div className="search-wrapper">
-        <input
+    <form className="search-container flex items-center flex-1" onSubmit={handleSearch}>
+      <input
           type="text"
-          className="search-input"
+          className="search-input flex-1"
           placeholder="搜索音乐、歌手、专辑..."
           value={searchWord}
           onChange={(e) => setSearchWord(e.target.value)}
         />
-        <button className="search-btn" type="submit">
+        <button className="search-btn flex shrink-0" type="submit">
           <Search size={16} />
         </button>
-      </div>
     </form>
   );
 }

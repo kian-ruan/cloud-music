@@ -107,7 +107,6 @@ function getErrorMessage(error: unknown): string {
 async function sendRequest<T>(payload: ApiRequest): Promise<ApiResponse<T>> {
   try {
     const response: ApiResponse<T> | undefined = await requestApi(payload);
-    console.log("rjq ~ sendRequest ~ response:", response);
     if (!response?.data) {
       throw new Error("接口返回的数据为空");
     }

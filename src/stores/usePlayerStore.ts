@@ -181,7 +181,7 @@ const createPlayerState: StateCreator<PlayerState> = (set, get) => {
     isPlaying: false,
     setIsPlaying: (isPlaying: boolean) => set({ isPlaying }),
     songs: [],
-    quality: QUALITY.exhigh,
+    quality: QUALITY.lossless,
     volume: 80,
     playingSong: null,
     playingPlaylistKey: PLAY_LIST_KEY.DEFAULT,
