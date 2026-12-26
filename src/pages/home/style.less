@@ -4,7 +4,6 @@ body,
   width: 100%;
   height: 100%;
   overflow: hidden;
-
 }
 
 #root {
@@ -86,14 +85,8 @@ body {
 }
 
 .search-container {
-  flex: 1;
   max-width: 320px;
-  margin: 0;
   position: relative;
-}
-
-.search-wrapper {
-  display: flex;
   background: rgba(255, 255, 255, 0.15);
   border-radius: 25px;
   overflow: hidden;
@@ -101,7 +94,8 @@ body {
   border: 1px solid transparent;
 }
 
-.search-wrapper:focus-within {
+
+.search-container:focus-within {
   border: 1px solid rgb(3 221 108 / 75%);
 }
 
@@ -132,12 +126,10 @@ body {
 .main-container {
   margin: 0 auto;
   width: 1200px;
-  /* background: rgba(255, 255, 255, 0.05); */
-  /* backdrop-filter: blur(20px); */
   border-radius: 12px;
   padding: 12px;
   height: calc(100% - 60px);
-  max-height: 860px;
+  height: 860px;
 }
 
 .content-section,
@@ -147,9 +139,8 @@ body {
   flex: 0 0 330px;
 }
 
-.player-section{
+.player-section {
   flex: 1;
-  min-width: 0;
 }
 
 /* 搜索结果区域 */
@@ -350,21 +341,21 @@ body {
 }
 
 /* 自定义滚动条样式 */
-::-webkit-scrollbar {
+*::-webkit-scrollbar {
   width: 8px;
 }
 
-::-webkit-scrollbar-track {
+*::-webkit-scrollbar-track {
   background: rgba(255, 255, 255, 0.1);
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb {
+*::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.3);
   border-radius: 4px;
 }
 
-::-webkit-scrollbar-thumb:hover {
+*::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.5);
 }
 
@@ -450,4 +441,31 @@ body {
   background: #03dd6c;
   cursor: pointer;
   margin-left: -4px;
+}
+
+
+@media screen and (max-width: 1200px) {
+  .main-container {
+    max-height: inherit;
+    height: 100%;
+    overflow-y: auto;
+    border-radius: 0;
+  }
+  .content-container{
+    height: calc(100% - 50px);
+    overflow-x: auto;
+    gap: 8px
+  }
+
+  .content-section, .playlist-section, .player-section{
+     background-color: rgba(255, 255, 255, 0.08);
+     padding: 12px;
+     border-radius: 8px;
+  }
+  
+  html,
+  body,
+  #root {
+    overflow: auto;
+  }
 }

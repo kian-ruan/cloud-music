@@ -8,7 +8,7 @@ import type { Song } from "amplitudejs";
 import { toast } from "@/utils/toast";
 import { MusicLogo } from "@/components/Logo";
 import { useShallow } from "zustand/react/shallow";
-import "./style.css";
+import "./style.less";
 
 export function Home() {
   const [categoryName, setCategoryName] = useState<string>("");
@@ -42,13 +42,13 @@ export function Home() {
 
   const handleLogoClick = () => {
     toast.success({
-      description: "这是一个提示信息",
+      description: "云音乐~",
     });
   };
   return (
-    <div className="main-container flex flex-col gap-4 bg-[#FFF]/16 backdrop-blur-xs">
-      <div className="nav-container">
-        <div className="logo flex items-center gap-0" onClick={handleLogoClick}>
+    <div className="main-container flex flex-col gap-4 bg-[#FFF]/16 backdrop-blur-xs relative">
+      <div className="nav-container gap-2">
+        <div className="logo flex items-center gap-0 shrink-0 flex-nowrap" onClick={handleLogoClick}>
           <span><MusicLogo size={32} fillColor="currentColor" playing={isPlaying} backgroundColor="transparent" /></span>
           <span>云音乐</span>
         </div>
@@ -58,15 +58,15 @@ export function Home() {
           onSearchStart={handleSearchStart}
         />
       </div>
-      <div className="flex gap-4 h-[calc(100%-60px)]">
-        <div className="content-section">
+      <div className="flex gap-4 h-[calc(100%-60px)] content-container  w-full">
+        <div className="content-section w-[330px] shrink-0">
           <Category
             onSelectCategory={setCategoryName}
             onSearchComplete={handleSearchComplete}
             onSearchStart={handleSearchStart}
           />
         </div>
-        <div className="playlist-section relative">
+        <div className="playlist-section relative w-[330px] shrink-0">
           <MusicList
             musicList={musicList}
             loading={loading}

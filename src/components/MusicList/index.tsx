@@ -41,15 +41,16 @@ export function MusicList(props: MusicListProps) {
         songs={musicList}
         onPlaySong={onPlayMusic}
         emptyTitle={loading ? undefined : "搜索框输入关键词或点击分类获取歌曲"}
-        customizeMenuItems={(song, items) => [
-          {
+        customizeMenuItems={(song, items) => {
+          let newItems = [...items];
+          newItems.splice(1, 0, {
             key: "next",
             label: "加入播放列表",
             icon: <ListPlus size={15} />,
             onClick: () => addNextSong(song),
-          },
-          ...items,
-        ]}
+          });
+          return newItems;
+        }}
       />
     </div>
   );
