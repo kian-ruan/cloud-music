@@ -41,15 +41,13 @@ export function Home() {
   };
 
   const handleLogoClick = () => {
-    toast.success({
-      description: "云音乐~",
-    });
+    window.open("https://github.com/kian-ruan/cloud-music", '_blank')
   };
   return (
     <div className="main-container flex flex-col gap-4 bg-[#FFF]/16 backdrop-blur-xs relative">
       <div className="nav-container gap-2">
-        <div className="logo flex items-center gap-0 shrink-0 flex-nowrap" onClick={handleLogoClick}>
-          <span><MusicLogo size={32} fillColor="currentColor" playing={isPlaying} backgroundColor="transparent" /></span>
+        <div className="logo flex items-center gap-0 shrink-0 flex-nowrap cursor-pointer" onClick={handleLogoClick}>
+          <span className="cursor-pointer"><MusicLogo size={32} fillColor="currentColor" playing={isPlaying} backgroundColor="transparent" /></span>
           <span>云音乐</span>
         </div>
         <SearchMusic
