@@ -1,5 +1,4 @@
 import type { MediaResource } from "@/constant";
-import type { Song } from "amplitudejs";
 
 export type SearchMusicRequest = {
   word: string;

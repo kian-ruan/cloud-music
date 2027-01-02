@@ -35,7 +35,6 @@
 - **前端与构建**：React 19、TypeScript、Vite 8。
 - **界面与样式**：Base UI、Tailwind CSS 4、Less、Lucide React。
 - **状态与数据**：Zustand 管理播放状态和本地持久化；TanStack Query 管理请求和缓存；TanStack Virtual 用于歌曲列表的虚拟滚动。
-- **音频与歌词**：AmplitudeJS 负责音频播放，Lyrica 负责歌词解析与同步。
 - **PWA**：`vite-plugin-pwa` + Service Worker，提供可安装能力与应用壳缓存。
 - **开发与部署**：Yarn 管理依赖，Oxlint 检查代码，GitHub Actions 构建并部署到 GitHub Pages。
 

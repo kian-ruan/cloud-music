@@ -1,7 +1,6 @@
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { getMusicLyrics, getMusicUrl } from "../apis/music";
 import { MEDIAR_ESOURCE, QUALITY } from "../constant";
-import type { Song } from "amplitudejs";
 
 async function detectAudioFormat(blob: Blob) {
   const buffer = await blob.slice(0, 12).arrayBuffer();

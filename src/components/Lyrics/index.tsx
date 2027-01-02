@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { LyricsController } from "@/utils/Lyrica/LyricsController";
-import { amplitudeAdapter } from "@/utils/AmplitudeAdapter";
+import { audioAdapter } from "@/utils/AudioAdapter";
 import "./style.css";
 
 export function Lyrics() {
@@ -25,7 +25,7 @@ export function Lyrics() {
       behavior: "instant",
     });
     const controller = new LyricsController({
-      audio: amplitudeAdapter.getAudio(),
+      audio: audioAdapter.getAudio(),
       container,
     });
     controller.setLyrics(lrc);

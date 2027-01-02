@@ -12,7 +12,6 @@ import {
   postForm,
 } from "./core";
 import { MEDIAR_ESOURCE } from "@/constant";
-import type { Song } from "amplitudejs";
 import { captchaOCR } from "@/utils/captcha";
 
 // 参考歌曲宝官网 gequbao.com

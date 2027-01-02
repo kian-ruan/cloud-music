@@ -10,7 +10,6 @@ import {
 } from "@/utils/download";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useLockFn } from "ahooks";
-import type { Song } from "amplitudejs";
 import {
   ArrowDownFromLine,
   Download,

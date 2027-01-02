@@ -1,5 +1,4 @@
 import { useQuery } from "@tanstack/react-query";
-import type { Song } from "amplitudejs";
 import { Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { getCategoryMusicListQueryOptions } from "@/components/Category/utils";

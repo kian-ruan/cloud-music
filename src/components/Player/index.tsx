@@ -25,18 +25,17 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { PlayList } from "../PlayList";
-import { amplitudeAdapter } from "@/utils/AmplitudeAdapter";
+import { audioAdapter } from "@/utils/AudioAdapter";
 import { Lyrics } from "../Lyrics";
 import { MoreMenu } from "@/baseUi/MoreMenu";
-import type { Song } from "amplitudejs";
 import { cn } from "@/utils/cn";
 import { usePlayeListStore } from "@/stores/usePlayListStore";
 import { useShallow } from "zustand/react/shallow";
 import { useLockFn } from "ahooks";
 import { toast } from "@/utils/toast";
-import { buildMusicCoverUrl, isMobileDevice } from "@/utils";
+import { buildMusicCoverUrl, formatTime, isMobileDevice } from "@/utils";
 import { DEFAULT_IMG } from "@/constant/config";
 import { Images } from "../Image";
 export type PlayerRef = {
@@ -77,6 +76,13 @@ export function Player() {
       };
     }),
   );
+  const [progress, setProgress] = useState({
+    currentTime: 0,
+    duration: 0,
+    remainingTime: 0,
+    percentage: 0,
+  });
+
   const qualityLabel = QUALITY_OPTIONS.find(
     (item) => item.value === quality,
   )?.label;
@@ -116,7 +122,7 @@ export function Player() {
       100,
       Math.max(0, ((event.clientX - rect.left) / rect.width) * 100),
     );
-    amplitudeAdapter.setSongPlayedPercentage(percentage);
+    audioAdapter.setSongPlayedPercentage(percentage);
   });
 
   const handleVolumeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -206,7 +212,7 @@ export function Player() {
   const isFavorite = isFavoriteSong(playingSong as Song);
 
   const coverUrl = useMemo(() => {
-    if(playingSong?.cover_art_url){
+    if (playingSong?.cover_art_url) {
       return buildMusicCoverUrl({
         baseUrl: playingSong.cover_art_url,
         params: {
@@ -214,8 +220,16 @@ export function Player() {
         },
       });
     }
-    return DEFAULT_IMG
-  }, [playingSong?.cover_art_url])
+    return DEFAULT_IMG;
+  }, [playingSong?.cover_art_url]);
+
+  useEffect(() => {
+    audioAdapter.onProgress(setProgress);
+
+    return () => {
+      audioAdapter.offProgress();
+    };
+  }, []);
 
   return (
     <>
@@ -225,14 +239,14 @@ export function Player() {
             <div className="current-cover-container mb-3">
               <Images
                 className={`current-cover`}
-                src={
-                  coverUrl
-                }
+                src={coverUrl}
                 alt="专辑封面"
               />
             </div>
             <div className="current-info flex-col flex  flex-1 gap-1 justify-center mb-2">
-              <span className="text-center whitespace-nowrap text-ellipsis overflow-hidden">{playingSong?.name}</span>
+              <span className="text-center whitespace-nowrap text-ellipsis overflow-hidden">
+                {playingSong?.name}
+              </span>
               <span className="text-[12px]! text-center whitespace-nowrap text-ellipsis overflow-hidden">
                 {playingSong?.artist}
               </span>
@@ -241,16 +255,14 @@ export function Player() {
           <div className="progress-container w-full flex flex-col gap-0.5">
             <div className="time-info">
               <span className="current-time">
-                <span className="amplitude-current-minutes">00</span>:
-                <span className="amplitude-current-seconds">00</span>
+                {formatTime(progress.currentTime)}
               </span>
-              <span className="duration">
-                <span className="amplitude-duration-minutes">00</span>:
-                <span className="amplitude-duration-seconds">00</span>
-              </span>
+              <span className="duration">{formatTime(progress.duration)}</span>
             </div>
             <progress
-              className="amplitude-song-played-progress w-full custom-progress cursor-pointer"
+              className="w-full custom-progress cursor-pointer"
+              value={progress.percentage}
+              max={100}
               ref={songPlayedProgressRef}
             ></progress>
           </div>
@@ -277,7 +289,11 @@ export function Player() {
           </div>
           <div className="flex items-center justify-between flex-1 w-full">
             <div className="volume-container relative  p-1 hover:bg-gray-500/20 rounded-md hover:text-[var(--app-theme-color)]">
-              <span className="cursor-pointer" title="音量调节" onClick={handleToggleVolume}>
+              <span
+                className="cursor-pointer"
+                title="音量调节"
+                onClick={handleToggleVolume}
+              >
                 {volume > 0 && volume < 80 && <Volume1 size={14} />}
                 {volume >= 80 && <Volume2 size={14} />}
                 {volume === 0 && <VolumeX size={14} />}

@@ -4,7 +4,6 @@ import { MusicList } from "@/components/MusicList";
 import { Category } from "@/components/Category";
 import { SearchMusic, type SearchResultItem } from "@/components/Search";
 import { usePlayerStore } from "@/stores/usePlayerStore";
-import type { Song } from "amplitudejs";
 import { toast } from "@/utils/toast";
 import { MusicLogo } from "@/components/Logo";
 import { useShallow } from "zustand/react/shallow";

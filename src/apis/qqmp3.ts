@@ -1,4 +1,3 @@
-import type { Song } from "amplitudejs";
 import {
   buildUrl,
   CROS_PROXY_BASE_URL,

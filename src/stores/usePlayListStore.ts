@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import type { Song } from "amplitudejs";
 import { persist } from "zustand/middleware";
 import { MAX_CACHED_SONGS } from "../constant/config";
 import { createSongCacheStorage } from "@/utils/indexDB";

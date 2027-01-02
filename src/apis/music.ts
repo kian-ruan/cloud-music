@@ -1,4 +1,3 @@
-import type { Song } from "amplitudejs";
 import { interleaveArrays } from "../utils";
 import { type ApiResponse } from "./core";
 import type {

@@ -8,8 +8,7 @@ import {
   type PlayModeType,
   type QualityType,
 } from "../constant";
-import type { Song } from "amplitudejs";
-import { amplitudeAdapter } from "../utils/AmplitudeAdapter";
+import { audioAdapter } from "../utils/AudioAdapter";
 import { getMusicLyrics, getMusicUrl } from "../apis/music";
 import { usePlayeListStore } from "./usePlayListStore";
 import { MAX_CACHED_SONGS } from "../constant/config";
@@ -143,7 +142,7 @@ const createPlayerState: StateCreator<PlayerState> = (set, get) => {
         lyrics = musicDetailsLyrics;
       }
       const playingSong = { ...song, url, lyrics, cover_art_url, name, artist };
-      await amplitudeAdapter.playNow(playingSong);
+      await audioAdapter.playNow(playingSong);
       loadedSongId = id;
 
       // 播放成功后把 url / lyrics 写回各列表中的同一首歌，便于下次复用
@@ -251,11 +250,11 @@ const createPlayerState: StateCreator<PlayerState> = (set, get) => {
     pendingPlayback = undefined;
     if (playingPlaylistKey !== playlistKey) {
       set({ playingPlaylistKey: playlistKey });
-      if (!isPlaying) amplitudeAdapter.play();
+      if (!isPlaying) audioAdapter.play();
     } else if (isPlaying) {
-      amplitudeAdapter.pause();
+      audioAdapter.pause();
     } else {
-      amplitudeAdapter.play();
+      audioAdapter.play();
     }
   };
 
@@ -321,7 +320,7 @@ const createPlayerState: StateCreator<PlayerState> = (set, get) => {
     setPlayMode: (playMode) => set({ playMode }),
 
     setVolume: (volume) => {
-      amplitudeAdapter.setVolume(volume / 100);
+      audioAdapter.setVolume(volume / 100);
       set({ volume });
     },
     setQuality: (quality) => set({ quality }),

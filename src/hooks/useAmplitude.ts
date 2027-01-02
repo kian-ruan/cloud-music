@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { usePlayerStore } from "../stores/usePlayerStore";
-import { amplitudeAdapter } from "../utils/AmplitudeAdapter";
+import { audioAdapter } from "../utils/AudioAdapter";
 
 type UseAmplitudeProps = {
   onPlaying?: () => void;
@@ -25,8 +25,8 @@ export function useAmplitude(props: UseAmplitudeProps) {
 
   useEffect(() => {
     const volume = usePlayerStore.getState().volume;
-    amplitudeAdapter.initialize({ volume });
-    amplitudeAdapter.on({
+    audioAdapter.initialize({ volume });
+    audioAdapter.on({
       onPlaying: () => onPlayingRef.current?.(),
       onPause: () => onPauseRef.current?.(),
       onEnded: () => onEndedRef.current?.(),
@@ -34,7 +34,7 @@ export function useAmplitude(props: UseAmplitudeProps) {
     });
     setInitialized(true);
 
-    return () => amplitudeAdapter.off();
+    return () => audioAdapter.off();
   }, []);
 
   return {

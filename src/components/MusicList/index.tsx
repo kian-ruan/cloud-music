@@ -1,5 +1,4 @@
 import { usePlayerStore } from "@/stores/usePlayerStore";
-import type { Song } from "amplitudejs";
 import { ListPlus, X } from "lucide-react";
 import { Loading } from "../Loading";
 import {

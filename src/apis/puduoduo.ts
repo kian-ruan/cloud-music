@@ -8,7 +8,6 @@ import type {
   SearchMusicRequest,
   SearchMusicResponse,
 } from "./types";
-import type { Song } from "amplitudejs";
 import { MEDIAR_ESOURCE } from "@/constant";
 
 // 官网参考歌曲宝 https://gequbao.cc
