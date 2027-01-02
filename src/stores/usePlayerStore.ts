@@ -151,13 +151,17 @@ const createPlayerState: StateCreator<PlayerState> = (set, get) => {
         playingSong,
         playingPlaylistKey: playlistKey,
         songs: state.songs.map((item) =>
-          item.id === id ? { ...item, url, lyrics } : item,
+          item.id === id
+            ? { ...item, url, lyrics, cover_art_url, name, artist }
+            : item,
         ),
       }));
 
       const latestPlayList = usePlayeListStore.getState();
       const patchSongMedia = (item: Song) =>
-        item.id === id ? { ...item, url, lyrics } : item;
+        item.id === id
+          ? { ...item, url, lyrics, cover_art_url, name, artist }
+          : item;
 
       if (latestPlayList.isHistorySong(playingSong)) {
         latestPlayList.setHistorySongs(

@@ -82,6 +82,6 @@ yarn dev
 
 [歌曲宝](https://www.gequbao.com/)（酷我音乐资源）
 
-[歌曲海](https://www.gequhai.com/)
+[歌曲海](https://www.gequhai.com/)（酷我音乐资源）
 
 [Github 项目 CharlesPikachu/musicdl](https://github.com/CharlesPikachu/musicdl)
