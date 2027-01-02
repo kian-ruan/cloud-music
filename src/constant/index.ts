@@ -78,6 +78,7 @@ export const PLAY_LIST_ITEMS = [
 export const MEDIAR_ESOURCE = {
   PUDUODUO: "puduoduo",
   QQMP3: "qqmp3",
+  GEQUANBAO: "gequbao",
 } as const;
 
 export type MediaResource = (typeof MEDIAR_ESOURCE)[keyof typeof MEDIAR_ESOURCE];

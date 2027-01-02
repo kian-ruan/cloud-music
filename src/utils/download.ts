@@ -1,6 +1,7 @@
 import { usePlayerStore } from "@/stores/usePlayerStore";
 import { getMusicLyrics, getMusicUrl } from "../apis/music";
 import { MEDIAR_ESOURCE, QUALITY } from "../constant";
+import type { Song } from "amplitudejs";
 
 async function detectAudioFormat(blob: Blob) {
   const buffer = await blob.slice(0, 12).arrayBuffer();
@@ -75,24 +76,18 @@ export function downloadLyrics(lyrics: string, songName: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function downloadMusicById(params: {
-  id: number;
-  name: string;
-  artist: string;
-  media_resource: string;
-}) {
-  const { id, name, artist, media_resource } = params;
+export async function downloadMusicById(song: Song) {
+  const { name, artist, media_resource } = song;
   const { data } = await getMusicUrl({
-    id,
     quality: usePlayerStore.getState().quality ?? QUALITY.exhigh,
-    media_resource,
+    ...song
   });
   let { url } = data ?? {};
   if (url) {
     const songName = `${name} - ${artist}`;
     if (media_resource === MEDIAR_ESOURCE.QQMP3) {
       // 代理服务文件大小过大会报错提示，所以这里新开窗口下载 {"error":{"code":413,"message":"Body exceeds 10485760 bytes."}}
-      // url = `${proxyBaseUrl}/proxy?url=${encodeURIComponent(url)}`;
+      // url = `${CROS_PROXY_BASE_URL}/proxy?url=${encodeURIComponent(url)}`;
       window.open(url, "_blank");
       return Promise.resolve();
     }
@@ -100,18 +95,12 @@ export async function downloadMusicById(params: {
   }
 }
 
-export async function downloadLyricsById(params: {
-  id: number;
-  name: string;
-  artist: string;
-}) {
-  const { id, name, artist } = params;
-  const { data } = await getMusicLyrics({
-    id,
-  });
-  const { lyric } = data ?? {};
-  if (lyric) {
+export async function downloadLyricsById(song: Song) {
+  const { name, artist } = song;
+  const { data } = await getMusicLyrics(song);
+  const { lyrics } = data ?? {};
+  if (lyrics) {
     const songName = `${name} - ${artist}`;
-    downloadLyrics(lyric, songName);
+    downloadLyrics(lyrics, songName);
   }
 }

@@ -1,6 +1,5 @@
 import { toast } from "@/utils/toast";
 
-
 type ApiMethod = "GET" | "POST";
 type ResponseType = "json" | "text";
 type BodyType = "json" | "form";
@@ -14,6 +13,8 @@ interface ApiRequest {
   bodyType?: BodyType;
   responseType?: ResponseType;
 }
+
+export const CROS_PROXY_BASE_URL = "https://cors.tools";
 
 export type ApiResponse<T = unknown> = {
   code: number;
@@ -107,24 +108,18 @@ function getErrorMessage(error: unknown): string {
   return "接口请求失败，请稍后重试";
 }
 
-// 播放器页面调用 Background 的统一入口
-async function sendRequest<T>(payload: ApiRequest): Promise<ApiResponse<T>> {
+async function sendRequest<T>(
+  payload: ApiRequest,
+): Promise<ApiResponse<T> & T> {
   try {
-    const response: ApiResponse<T> | undefined = await requestApi(payload);
-    if (!response?.data) {
-      throw new Error("接口返回的数据为空");
-    }
-    if (response.code !== 200) {
-      throw response.data;
-    }
-    return response;
+    return await requestApi(payload);
   } catch (error) {
     const description = getErrorMessage(error);
     // 相同错误在自动重试时更新原提示，避免重复叠放。
-    toast.error({
-      id: `api-error:${description}`,
-      description: `请求失败,${description}`,
-    });
+    // toast.error({
+    //   id: `api-error:${description}`,
+    //   description: `请求失败,${description}`,
+    // });
     throw error;
   }
 }
@@ -138,6 +133,18 @@ export function getJson<T = unknown>(
     path,
     method: "GET",
     responseType: "json",
+    ...options,
+  });
+}
+
+export function getText<T = unknown>(
+  path: string,
+  options: Omit<ApiRequest, "path">,
+): Promise<T> {
+  return sendRequest<T>({
+    path,
+    method: "GET",
+    responseType: "text",
     ...options,
   });
 }
@@ -166,6 +173,6 @@ export function postForm<T = unknown>(
     method: "POST",
     bodyType: "form",
     responseType: "json",
-    ...options
+    ...options,
   });
 }

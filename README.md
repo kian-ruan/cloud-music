@@ -1,10 +1,10 @@
 # 云音乐 · Cloud Music
 
-云音乐是一个运行在浏览器中的在线音乐播放器，支持在桌面端和移动端搜索、浏览和播放音乐。曲库来自 [普多多](https://puduoduo.top)（网易云音乐资源）与 [米兔音乐 API](https://api.qqmp3.vip)（酷我音乐资源）。**本项目仅用于个人娱乐体验，不作商业用途。**
+云音乐是一个运行在浏览器中的在线免费听歌音乐播放器，支持在桌面端和移动端搜索、浏览和播放音乐。曲库来自 [普多多](https://puduoduo.top)（网易云音乐资源）与 [米兔音乐 API](https://api.qqmp3.vip)（酷我音乐资源） [歌曲宝 API](https://gequbao.com)（酷我音乐资源）。**本项目仅用于个人娱乐体验，不作商业用途。**
 
 **在线体验：** [https://kian-ruan.github.io/cloud-music/](https://kian-ruan.github.io/cloud-music/)
 
-关键词：云音乐、在线音乐播放器、网易云音乐、酷我音乐、puduoduo、qqmp3、网页听歌、歌词同步。
+关键词：云音乐、在线音乐播放器、网易云音乐、酷我音乐、puduoduo、qqmp3、网页听歌、 免费听歌、歌词同步。
 
 ## 主要功能
 
@@ -12,7 +12,7 @@
 - **在线播放**：支持播放、暂停、切歌、调整进度和音量，歌词随播放进度滚动并高亮。
 - **管理播放列表**：支持批量添加歌曲，并在本地保存播放列表、播放历史和收藏。
 - **PWA 桌面应用**：支持安装为桌面 / 主屏幕应用，独立窗口运行，接近原生 App 体验；应用壳与静态资源可离线打开（听歌仍需联网）。
-- **音源说明**：曲库与播放资源来自 [puduoduo.top](https://puduoduo.top)（网易云音乐）和 [api.qqmp3.vip](https://api.qqmp3.vip)（酷我音乐）。
+- **音源说明**：曲库与播放资源来自 [puduoduo.top](https://puduoduo.top)（网易云音乐）和 [api.qqmp3.vip](https://api.qqmp3.vip)（酷我音乐）,[歌曲宝 API](https://gequbao.com)（酷我音乐资源）
 
 ## 界面截图
 
@@ -70,11 +70,17 @@ yarn dev
 
 本项目仅用于个人娱乐体验，不作商业用途。曲库来自 [puduoduo.top](https://puduoduo.top)（网易云音乐资源）与 [api.qqmp3.vip](https://api.qqmp3.vip)（酷我音乐资源），歌曲、歌词和封面等内容的相关权利归各自权利人所有。搜索和播放依赖外部服务，部分内容可能因接口或音源状态变化而无法使用。
 
+## Star History
+
+[![Star History Chart](https://api.star-history.com/chart?repos=kian-ruan/cloud-music&type=date&legend=top-left)](https://www.star-history.com/?repos=kian-ruan%2Fcloud-music&type=date&legend=top-left)
+
 ## 免费歌曲资源推荐
 
 [普多多](https://puduoduo.top)（网易云音乐资源）
 
 [米兔音乐](https://www.qqmp3.vip/)（酷我音乐资源）
+
+[歌曲宝](https://www.gequbao.com/)（酷我音乐资源）
 
 [歌曲海](https://www.gequhai.com/)
 

@@ -1,9 +1,9 @@
 import type { Song } from "amplitudejs";
-import { mergeArrays, musicToSong } from "../utils";
+import { interleaveArrays } from "../utils";
 import { type ApiResponse } from "./core";
 import type {
-  GetMusicLyricsRequest,
   GetMusicUrlRequest,
+  GetMusicUrlResponse,
   GetPlaylistRequest,
   GetPlaylistResponse,
   SearchMusicRequest,
@@ -17,33 +17,45 @@ import {
   getPlaylistByPuduoduo,
   searchMusicByPuduoduo,
 } from "./puduoduo";
+import { getMusicUrlByGequbao, searchMusicByGequbao } from "./gequbao";
 
 // 搜素列表
 export async function searchMusic(
   data: SearchMusicRequest,
-): Promise<ApiResponse<SearchMusicResponse<Song>>> {
+): Promise<ApiResponse<SearchMusicResponse>> {
   const { resource_scope = [], ...restData } = data;
-  const [wangyiyunResult, qqmp3Result] = await Promise.allSettled([
-    searchMusicByPuduoduo(restData).then((res) => {
-      return res.data.songs.map(musicToSong);
-    }),
-    resource_scope.includes(MEDIAR_ESOURCE.QQMP3) &&
-      searchMusicByQqmp3(data).then((res) => {
-        return res.data.songs;
-      }),
-  ]);
+  const [wangyiyunResult, qqmp3Result, gequbaoResult] =
+    await Promise.allSettled([
+      resource_scope.includes(MEDIAR_ESOURCE.PUDUODUO) &&
+        searchMusicByPuduoduo(restData).then((res) => {
+          return res.songs;
+        }),
+      resource_scope.includes(MEDIAR_ESOURCE.QQMP3) &&
+        searchMusicByQqmp3(data).then((res) => {
+          return res.songs;
+        }),
+      resource_scope.includes(MEDIAR_ESOURCE.GEQUANBAO) &&
+        searchMusicByGequbao(data).then((res) => {
+          return res.songs;
+        }),
+    ]);
 
   let arr1: Song[] = [];
   let arr2: Song[] = [];
+  let arr3: Song[] = [];
   if (wangyiyunResult.status === "fulfilled") {
-    arr1 = wangyiyunResult.value;
+    arr1 = wangyiyunResult.value || [];
   }
   if (qqmp3Result.status === "fulfilled") {
     arr2 = qqmp3Result.value || [];
   }
-  const allSongs = mergeArrays(arr1, arr2);
+  if (gequbaoResult.status === "fulfilled") {
+    arr3 = gequbaoResult.value || [];
+  }
 
-  const response: ApiResponse<SearchMusicResponse<Song>> = {
+  const allSongs = interleaveArrays(arr1, arr2, arr3);
+
+  const response: ApiResponse<SearchMusicResponse> = {
     code: 200,
     data: {
       songs: allSongs,
@@ -53,18 +65,31 @@ export async function searchMusic(
 }
 
 // 获取播放url
-export function getMusicUrl(data: GetMusicUrlRequest) {
+export async function getMusicUrl(
+  data: GetMusicUrlRequest,
+): Promise<ApiResponse<GetMusicUrlResponse>> {
+  const response: ApiResponse<GetMusicUrlResponse> = {
+    code: 200,
+    data: {},
+  };
   const { media_resource } = data;
   if (media_resource === MEDIAR_ESOURCE.QQMP3) {
-    return getMusicUrlByQqmp3(data);
+    const musicUrlResult = await getMusicUrlByQqmp3(data);
+    response.data = musicUrlResult;
+  } else if (media_resource === MEDIAR_ESOURCE.GEQUANBAO) {
+    const musicUrlResult = await getMusicUrlByGequbao(data);
+    response.data = musicUrlResult;
+  } else {
+    const musicUrlResult = await getMusicUrlByPuduoduo(data);
+    response.data = musicUrlResult;
   }
-  return getMusicUrlByPuduoduo(data);
+  return response;
 }
 
 // 获取榜单列表
 export async function getPlaylist(
   data: GetPlaylistRequest,
-): Promise<ApiResponse<GetPlaylistResponse<Song>>> {
+): Promise<ApiResponse<GetPlaylistResponse>> {
   const songs = await getPlaylistByPuduoduo(data);
   const response = {
     code: 200,
@@ -75,6 +100,20 @@ export async function getPlaylist(
   return response;
 }
 
-export function getMusicLyrics(data: GetMusicLyricsRequest) {
-  return getMusicLyricsByPuduoduo(data);
+export async function getMusicLyrics(data: Song) {
+  const { lyrics, media_resource = MEDIAR_ESOURCE.PUDUODUO } = data;
+  const response = {
+    code: 200,
+    data: {
+      lyrics: "",
+    },
+  };
+  if (lyrics) {
+    Object.assign(response.data, { lyrics });
+  } else if (media_resource === MEDIAR_ESOURCE.PUDUODUO) {
+    const lyricsResult = await getMusicLyricsByPuduoduo(data);
+    Object.assign(response.data, { lyrics: lyricsResult.lyrics });
+  }
+
+  return response;
 }

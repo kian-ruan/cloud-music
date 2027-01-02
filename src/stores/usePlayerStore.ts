@@ -4,7 +4,6 @@ import {
   PLAY_LIST_KEY,
   PLAY_MODE,
   QUALITY,
-  type MediaResource,
   type PlayListKeyType,
   type PlayModeType,
   type QualityType,
@@ -88,7 +87,8 @@ const createPlayerState: StateCreator<PlayerState> = (set, get) => {
     const forceRefreshUrl = options?.forceRefreshUrl ?? false;
 
     try {
-      const { id, media_resource } = song;
+      const { id } = song;
+      let { cover_art_url, name, artist } = song;
       const playListStore = usePlayeListStore.getState();
       const cachedSong =
         get().songs.find((item) => item.id === id) ??
@@ -104,19 +104,26 @@ const createPlayerState: StateCreator<PlayerState> = (set, get) => {
       });
       let [lyrics, url] = await Promise.all([
         cachedLyrics ||
-          getMusicLyrics({ id: Number(id) }).then(
-            (result) => result.data?.lyric ?? "",
-          ),
+          getMusicLyrics(song).then((result) => result.data?.lyrics ?? ""),
         cachedUrl
           ? Promise.resolve(cachedUrl)
           : getMusicUrl({
-              id: Number(id),
               quality: get().quality,
-              media_resource: media_resource as MediaResource,
+              ...song,
             }).then((result) => {
-              // 从歌曲详情中获取歌词
-              if (!musicDetailsLyrics) {
-                musicDetailsLyrics = result.data?.lyrics ?? "";
+              const musicInfo = result?.data ?? {};
+              // 从歌曲详情中更新最新数据
+              if (musicInfo?.lyrics) {
+                musicDetailsLyrics = musicInfo?.lyrics;
+              }
+              if (musicInfo.cover_art_url) {
+                cover_art_url = musicInfo.cover_art_url;
+              }
+              if (musicInfo.name) {
+                name = musicInfo.name;
+              }
+              if (musicInfo.artist) {
+                artist = musicInfo.artist;
               }
               return result.data?.url ?? "";
             }),
@@ -126,13 +133,16 @@ const createPlayerState: StateCreator<PlayerState> = (set, get) => {
       if (pendingPlayback !== request || !url) {
         toast.error({
           description: "当前歌曲无法播放,请更换其他歌曲",
+          onClose() {
+            
+          },
         });
         return;
-      };
-      if (lyrics && musicDetailsLyrics) {
+      }
+      if (!lyrics && musicDetailsLyrics) {
         lyrics = musicDetailsLyrics;
       }
-      const playingSong = { ...song, url, lyrics };
+      const playingSong = { ...song, url, lyrics, cover_art_url, name, artist };
       await amplitudeAdapter.playNow(playingSong);
       loadedSongId = id;
 

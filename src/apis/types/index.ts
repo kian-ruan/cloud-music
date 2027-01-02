@@ -1,50 +1,34 @@
 import type { MediaResource } from "@/constant";
+import type { Song } from "amplitudejs";
 
-export type MusicItem = {
-  id: number;
-  name: string;
-  artists: string;
-  album: string;
-  picUrl: string;
-  duration?: number;
+export type SearchMusicRequest = {
+  word: string;
+  resource_scope?: MediaResource[];
+  limit?: number;
 };
 
-export type SearchMusicRequest = { word: string; resource_scope?: MediaResource[]; };
-
-export type SearchMusicResponse<T = MusicItem> = {
-  songs: T[];
-  total?: number;
+export type SearchMusicResponse = {
+  songs: Song[];
 };
 
 export type GetMusicUrlRequest = {
-  id: number;
   quality: string;
-  media_resource: string;
-};
+} & Song;
 
-export type GetMusicUrlResponse = {
-  url: string;
-  br?: number;
-  level?: string;
-  size?: number;
-  md5?: string;
-  id: number;
-  lyrics?: string;
-};
+export type GetMusicUrlResponse = Partial<Song>;
 
 export type GetPlaylistRequest = {
   id: number;
 };
 
-export type GetPlaylistResponse<T = MusicItem> = {
-  list: T[];
+export type GetPlaylistResponse = {
+  list: Song[];
 };
-
 
 export type GetMusicLyricsRequest = {
   id: number;
 };
 
 export type GetMusicLyricsResponse = {
-  lyric: string;
+  lyrics: string;
 };

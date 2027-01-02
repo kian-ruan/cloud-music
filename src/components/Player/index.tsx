@@ -140,22 +140,11 @@ export function Player() {
   };
 
   const handleDownloadMusic = useLockFn(async () => {
-    const {
-      name = "",
-      artist = "",
-      id,
-      media_resource = "",
-    } = playingSong ?? {};
     const toastId = toast.loading({
       description: "正在获取下载信息...",
     });
     try {
-      await downloadMusicById({
-        id: id as number,
-        name,
-        artist,
-        media_resource,
-      });
+      await downloadMusicById(playingSong as Song);
     } catch (error) {
       console.error("下载歌曲失败", error);
       toast.error({

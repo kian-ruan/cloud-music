@@ -1,5 +1,9 @@
 import type { Song } from "amplitudejs";
-import { buildUrl, getJson, type ApiResponse } from "./core";
+import {
+  buildUrl,
+  CROS_PROXY_BASE_URL,
+  getJson,
+} from "./core";
 import type {
   GetMusicUrlRequest,
   GetMusicUrlResponse,
@@ -9,13 +13,12 @@ import type {
 import { MEDIAR_ESOURCE } from "@/constant";
 import { parseFileSize } from "@/utils";
 
+// 官网参考米兔 https://www.qqmp3.vip/
 const API_BASE_URL = "https://api.qqmp3.vip";
-
-export const proxyBaseUrl = "https://cors.tools";
 
 export async function searchMusicByQqmp3(
   params: SearchMusicRequest,
-): Promise<ApiResponse<SearchMusicResponse<Song>>> {
+): Promise<SearchMusicResponse> {
   const { word } = params;
   const proxyUrl = buildUrl({
     path: "/api/songs.php",
@@ -25,41 +28,36 @@ export async function searchMusicByQqmp3(
       type: "search",
     },
   });
-  const response = await getJson<any>("/proxy", {
-    baseUrl: proxyBaseUrl,
+  return getJson<any>("/proxy", {
+    baseUrl: CROS_PROXY_BASE_URL,
     params: {
       url: proxyUrl,
     },
+  }).then((res) => {
+    const { data = [] } = res;
+    const songs =
+      data.map((item: any) => {
+        const { artist, name, pic, rid } = item;
+        return {
+          name,
+          artist,
+          album: "",
+          url: "",
+          cover_art_url: pic,
+          id: rid,
+          duration: "",
+          media_resource: MEDIAR_ESOURCE.QQMP3,
+        };
+      }) ?? ([] as Song[]);
+    return {
+      songs,
+    };
   });
-  const { code, data = [] } = response;
-  if (code !== 200) {
-    return Promise.reject(response);
-  }
-  return {
-    ...response,
-    data: {
-      ...response.data,
-      songs:
-        data.map((item: any) => {
-          const { artist, name, pic, rid } = item;
-          return {
-            name,
-            artist,
-            album: "",
-            url: "",
-            cover_art_url: pic,
-            id: rid,
-            duration: "",
-            media_resource: MEDIAR_ESOURCE.QQMP3,
-          };
-        }) ?? ([] as Song[]),
-    },
-  };
 }
 
 export async function getMusicUrlByQqmp3(
   params: GetMusicUrlRequest,
-): Promise<ApiResponse<GetMusicUrlResponse>> {
+): Promise<GetMusicUrlResponse> {
   const { id, quality } = params;
   const proxyUrl = buildUrl({
     path: "/api/kw.php",
@@ -71,24 +69,18 @@ export async function getMusicUrlByQqmp3(
       lrc: "true",
     },
   });
-  const response = await getJson<any>("/proxy", {
-    baseUrl: proxyBaseUrl,
+  return getJson<any>("/proxy", {
+    baseUrl: CROS_PROXY_BASE_URL,
     params: {
       url: proxyUrl,
     },
-  });
-  const { code, data } = response;
-  const { url, lrc, size = "" } = data;
-  if (code !== 200) {
-    return Promise.reject(response);
-  }
-  return {
-    code,
-    data: {
+  }).then((res) => {
+    const { url, lrc, size = "" } = res?.data || {};
+    return {
       url,
       lyrics: lrc,
       size: parseFileSize(size),
       id,
-    },
-  };
+    };
+  });
 }

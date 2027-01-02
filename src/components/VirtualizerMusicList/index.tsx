@@ -118,27 +118,26 @@ export function VirtualizerMusicList({
       }
     },
   );
-  const handleDownloadLyrics = useLockFn(
-    async ({ id, name = "", artist = "", lyrics = "" }: Song) => {
-      if (lyrics) {
-        downloadLyrics(lyrics as string, (name + "-" + artist) as string);
-        return;
-      }
-      const toastId = toast.loading({
-        description: "正在获取下载信息...",
+  const handleDownloadLyrics = useLockFn(async (song: Song) => {
+    const { name = "", artist = "", lyrics = "" } = song;
+    if (lyrics) {
+      downloadLyrics(lyrics as string, (name + "-" + artist) as string);
+      return;
+    }
+    const toastId = toast.loading({
+      description: "正在获取下载信息...",
+    });
+    try {
+      await downloadLyricsById(song);
+    } catch (error) {
+      console.error("下载歌词失败", error);
+      toast.error({
+        description: "下载歌词失败",
       });
-      try {
-        await downloadLyricsById({ id, name, artist });
-      } catch (error) {
-        console.error("下载歌词失败", error);
-        toast.error({
-          description: "下载歌词失败",
-        });
-      } finally {
-        toast.close(toastId);
-      }
-    },
-  );
+    } finally {
+      toast.close(toastId);
+    }
+  });
 
   useImperativeHandle(ref, () => ({
     scrollToIndex: (index: number) => {
@@ -170,7 +169,10 @@ export function VirtualizerMusicList({
             const isFavorite = favoriteSongIds.has(id);
             const isActive = playSongId === id;
             const isPlayingSong = isActive && isPlaying;
-            const songTitle = `${name} - ${artist}`;
+            let songTitle = `${name}`;
+            if (artist) {
+              songTitle += `- ${artist}`;
+            }
             const menuItems: MenuItem[] = [
               {
                 key: "play",

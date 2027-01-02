@@ -1,20 +1,3 @@
-import { type Song } from "amplitudejs";
-import type { MusicItem } from "../apis/types";
-import { MEDIAR_ESOURCE } from "@/constant";
-
-export function musicToSong(music: MusicItem): Song {
-  const { album, artists, id, picUrl, name, duration } = music;
-  return {
-    name,
-    artist: artists,
-    album,
-    url: "",
-    cover_art_url: picUrl,
-    id,
-    duration,
-    media_resource: MEDIAR_ESOURCE.PUDUODUO,
-  };
-}
 
 export function isMobileDevice() {
   const ua = navigator.userAgent;
@@ -60,6 +43,14 @@ export function mergeArrays(arr1: any[], arr2: any[]) {
   }
 
   return result;
+}
+
+export function interleaveArrays<T>(...arrays: T[][]): T[] {
+  const maxLength = Math.max(0, ...arrays.map(arr => arr.length));
+
+  return Array.from({ length: maxLength }, (_, index) =>
+    arrays.flatMap(arr => arr[index] === undefined ? [] : [arr[index]])
+  ).flat();
 }
 
 export function buildMusicCoverUrl(data: {

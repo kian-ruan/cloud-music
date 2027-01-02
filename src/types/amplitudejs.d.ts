@@ -40,6 +40,9 @@ declare module "amplitudejs" {
 
     /** 专辑 */
     album?: string;
+    
+    // 文件大小
+    size?: number
 
     /** 音频地址（唯一必需字段） */
     url?: string;
@@ -57,7 +60,7 @@ declare module "amplitudejs" {
     // time_callbacks?: TimeCallbacks;
 
     // 歌曲时长
-    duration?: number;
+    duration?: number | string;
 
     media_resource: string;
 

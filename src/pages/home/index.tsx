@@ -29,6 +29,10 @@ function getSearchQueryKey(keyword: string) {
   return ["searchMusic", keyword];
 }
 
+function getCategoryLabel(id: number) {
+  return wangyiyun_category.find((item) => item.id === id)?.name ?? "";
+}
+
 export function Home() {
   const [musicList, setMusicList] = useState<Song[]>([]);
   const queryClient = useQueryClient();
@@ -92,8 +96,13 @@ export function Home() {
   };
 
   const handleSearch = useLockFn(
-    async (item: SearchResultItem & { resource_scope: MediaResource[] }) => {
-      const { keyword, resource_scope } = item;
+    async (
+      item: SearchResultItem & {
+        resource_scope: MediaResource[];
+        limit?: number;
+      },
+    ) => {
+      const { keyword, resource_scope, limit = 100 } = item;
       // 清空分类ID
       setCategoryId(0);
       setActiveTab(TAB_KEY.musicList);
@@ -102,7 +111,7 @@ export function Home() {
         const result = await queryClient.query({
           queryKey: getSearchQueryKey(keyword),
           queryFn: () => {
-            return searchMusic({ word: keyword, resource_scope });
+            return searchMusic({ word: keyword, resource_scope, limit });
           },
           staleTime: 10 * 1000,
           gcTime: 10 * 1000,
@@ -117,6 +126,10 @@ export function Home() {
       }
     },
   );
+
+  const handleClearListTitle = () => {
+    setCategoryId(TOP_RISING_CATEGORY_ID);
+  };
 
   useEffect(() => {
     if (xl) {
@@ -140,10 +153,7 @@ export function Home() {
 
   useEffect(() => {
     if (isSuccess) {
-      setMusicListTitle(
-        () =>
-          wangyiyun_category.find((item) => item.id === categoryId)?.name ?? "",
-      );
+      setMusicListTitle(() => getCategoryLabel(categoryId));
     }
   }, [isSuccess, categoryId]);
 
@@ -169,7 +179,13 @@ export function Home() {
               const { keyword } = item;
               handleSearch({
                 keyword: keyword,
-                resource_scope: [MEDIAR_ESOURCE.PUDUODUO, MEDIAR_ESOURCE.QQMP3],
+                // 主动搜索包含所有资源
+                resource_scope: [
+                  MEDIAR_ESOURCE.PUDUODUO,
+                  MEDIAR_ESOURCE.QQMP3,
+                  MEDIAR_ESOURCE.GEQUANBAO,
+                ],
+                limit: 30, // 30条就行了，太多了用户也看不完
               });
             }}
           />
@@ -202,9 +218,15 @@ export function Home() {
           <MusicList
             musicList={musicList}
             loading={loading}
+            listTitle={musicListTitle}
             onPlayMusic={handlePlayMusic}
             onAddAllToPlaylist={onAddAllToPlaylist}
-            listTitle={musicListTitle}
+            onClearListTitle={
+              musicListTitle &&
+              musicListTitle != getCategoryLabel(TOP_RISING_CATEGORY_ID)
+                ? handleClearListTitle
+                : undefined
+            }
           />
         </div>
         <div
