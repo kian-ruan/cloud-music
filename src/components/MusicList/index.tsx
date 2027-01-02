@@ -43,17 +43,17 @@ export function MusicList(props: MusicListProps) {
           <div className="flex flex-1 overflow-hidden text-ellipsis pr-3">
             <span
               className={cn(
-                `block  whitespace-nowrap overflow-hidden text-ellipsis text-[#a99aa1]/[70%]  items-center  bg-white/10  px-1.5 text-[12px]`,
+                `block  whitespace-nowrap overflow-hidden text-ellipsis text-[#a99aa1]/70  items-center  bg-white/10  px-1.5 text-[12px]`,
                 onClearListTitle
-                  ? "rounded-tl-[4px] rounded-bl-[4px]"
-                  : "rounded-[4px]",
+                  ? "rounded-tl-sm rounded-bl-sm"
+                  : "rounded-sm",
               )}
             >
               {listTitle}
             </span>{" "}
             {onClearListTitle && (
               <span
-                className="flex items-center bg-white/10 rounded-tr-[4px] rounded-br-[4px] pr-1 cursor-pointer"
+                className="flex items-center bg-white/10 rounded-tr-sm rounded-br-sm pr-1 cursor-pointer"
                 onClick={onClearListTitle}
               >
                 <X size={12} />
@@ -63,7 +63,7 @@ export function MusicList(props: MusicListProps) {
         )}
         {musicList.length > 0 && (
           <div
-            className="text-[var(--app-theme-color)]/[75%] cursor-pointer text-[12px] hover:underline shrink-0"
+            className="text-(--app-theme-color)/80 cursor-pointer text-[12px] hover:underline shrink-0"
             onClick={() => onAddAllToPlaylist(musicList)}
           >
             加入播放列表
@@ -75,6 +75,7 @@ export function MusicList(props: MusicListProps) {
         ref={virtualizerRef}
         songs={musicList}
         onPlaySong={onPlayMusic}
+        className="padding-bottom-tab"
         emptyTitle={
           loading ? undefined : (
             <div className="flex flex-col items-center justify-center gap-0.5">

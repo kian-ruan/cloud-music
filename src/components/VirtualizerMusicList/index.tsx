@@ -13,8 +13,8 @@ import { useLockFn } from "ahooks";
 import {
   ArrowDownFromLine,
   Download,
+  EighthNotes,
   Ellipsis,
-  Headphones,
   Heart,
   Pause,
   Play,
@@ -37,6 +37,7 @@ export type VirtualizerMusicListRef = {
 } | null;
 
 type VirtualizerMusicListProps = {
+  className?: string;
   ref?: React.RefObject<VirtualizerMusicListRef>;
   songs: Song[];
   playlistKey?: PlayListKeyType;
@@ -48,6 +49,7 @@ type VirtualizerMusicListProps = {
 
 export function VirtualizerMusicList({
   ref,
+  className,
   songs,
   playlistKey = PLAY_LIST_KEY.DEFAULT,
   onPlaySong,
@@ -150,7 +152,7 @@ export function VirtualizerMusicList({
   return (
     <div
       ref={scrollRef}
-      className="min-h-0 min-w-0 flex-1 overflow-y-auto padding-bottom-tab"
+      className={cn(`min-h-0 min-w-0 flex-1 overflow-y-auto`, className)}
     >
       {songs.length === 0 ? (
         emptyTitle && <Empty title={emptyTitle} className="h-full" />
@@ -225,7 +227,7 @@ export function VirtualizerMusicList({
               >
                 {isPlayingSong ? (
                   <span className="group-hover/music-item:hidden! w-[18px] h-[18px] flex items-center justify-center">
-                    <Headphones size={14} />
+                    <EighthNotes size={14} />
                   </span>
                 ) : (
                   <span className="flex items-center justify-center shrink-0 group-hover/music-item:hidden w-[18px] h-[18px]">

@@ -64,7 +64,7 @@ export function PlayList() {
   };
 
   return (
-    <div className="flex flex-1 min-h-0 flex-col bg-[#FFF]/4 rounded-[8px] px-2 mt-3 overflow-hidden select-none">
+    <div className="flex flex-1 min-h-0 flex-col bg-white/4 rounded-lg px-2 mt-3 overflow-hidden select-none play-list-wrap">
       <div className="flex min-h-0 gap-2 flex-1 w-full py-1 player-list-container">
         <div className="flex flex-col gap-2 h-full border-r border-[#FFFF]/10 pr-2 overflow-y-hidden play-list-tags">
           {PLAY_LIST_ITEMS.map((item) => {
@@ -114,9 +114,7 @@ export function PlayList() {
                 className="text-[12px] text-red-400 py-1 px-2 cursor-pointer rounded-md hover:underline"
                 onClick={handleDeleteList}
               >
-                {activePlayListKey === PLAY_LIST_KEY.DEFAULT ? '清空播放列表' : ''}
-                {activePlayListKey === PLAY_LIST_KEY.HISTORY ? '清空历史播放列表' : ''}
-                {activePlayListKey === PLAY_LIST_KEY.FAVORITE ? '清空收藏列表' : ''}
+                清空列表
               </span>
             </div>
           )}

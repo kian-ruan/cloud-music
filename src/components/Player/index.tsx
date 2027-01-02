@@ -83,6 +83,8 @@ export function Player() {
     percentage: 0,
   });
 
+  const [buffProgress, setBuffProgress] = useState(0);
+
   const qualityLabel = QUALITY_OPTIONS.find(
     (item) => item.value === quality,
   )?.label;
@@ -225,9 +227,14 @@ export function Player() {
 
   useEffect(() => {
     audioAdapter.onProgress(setProgress);
-
+    // 缓冲进度
+    audioAdapter.onBufferProgress((progress) => {
+      const progressNumber = Number(progress.percentage.toFixed(2));
+      setBuffProgress(progressNumber);
+    });
     return () => {
       audioAdapter.offProgress();
+      audioAdapter.offBufferProgress();
     };
   }, []);
 
@@ -259,12 +266,19 @@ export function Player() {
               </span>
               <span className="duration">{formatTime(progress.duration)}</span>
             </div>
-            <progress
-              className="w-full custom-progress cursor-pointer"
-              value={progress.percentage}
-              max={100}
-              ref={songPlayedProgressRef}
-            ></progress>
+
+            <div className="audio-progress relative h-1.5 rounded-[10px] overflow-hidden">
+              <div
+                className="audio-progress-buffer absolute left-0 top-0 z-1"
+                style={{ width: `${buffProgress}%` }}
+              ></div>
+              <progress
+                className="w-full cursor-pointer absolute left-0 top-0 z-2 cu"
+                value={progress.percentage}
+                max={100}
+                ref={songPlayedProgressRef}
+              ></progress>
+            </div>
           </div>
           <div className="flex items-center justify-between py-3 gap-4">
             <button className="control-btn small" onClick={() => prev()}>
@@ -288,7 +302,7 @@ export function Player() {
             </button>
           </div>
           <div className="flex items-center justify-between flex-1 w-full">
-            <div className="volume-container relative  p-1 hover:bg-gray-500/20 rounded-md hover:text-[var(--app-theme-color)]">
+            <div className="volume-container relative  p-1 hover:bg-gray-500/20 rounded-md hover:text-(--app-theme-color)">
               <span
                 className="cursor-pointer"
                 title="音量调节"

@@ -24,7 +24,6 @@
 .lyrics-container .lyric.active {
   color: var(--app-theme-color)!important;
   font-size: 12px;
-  font-weight: 500;
 }
 
 .lyrics-container .lyric.passed {

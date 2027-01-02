@@ -85,6 +85,7 @@ export function Home() {
   };
 
   const handleLogoClick = () => {
+    window.__setThemeColorWithRandom__?.();
     toast.success({
       description: `欢迎光临云音乐,当前已支持网易云和酷我音乐资源~`,
     });

@@ -22,7 +22,7 @@
     />
     <meta
       name="keywords"
-      content="云音乐,Cloud Music,在线听音乐,在线音乐播放器,网页听歌,免费听歌,歌曲,歌曲宝,gequbao,gequbao.cc,歌词同步,播放列表,音乐搜索,听歌网站"
+      content="云音乐,Cloud Music,在线听音乐,在线音乐播放器,网页听歌,免费听歌,歌曲,歌曲宝,gequbao,gequbao.cc,歌词同步,播放列表,音乐搜索,听歌网站,歌曲宝免费听歌"
     />
     <meta name="author" content="KianRuan" />
     <meta name="robots" content="index, follow" />
@@ -95,7 +95,6 @@
         background-color: #121212;
       }
 
-
       .music-logo {
         display: block;
         flex: none;
@@ -124,6 +123,7 @@
           afternoon: "#d595ff",
           evening: "#f86b6f",
         };
+        var colorsList = Object.values(THEME_COLORS);
         function getThemeColor() {
           const hour = new Date().getHours();
 
@@ -132,18 +132,16 @@
           }
 
           if (hour >= 12 && hour < 18) {
-            return THEME_COLORS.morning;
+            return THEME_COLORS.afternoon;
           }
 
-          return THEME_COLORS.morning;
+          return THEME_COLORS.evening;
         }
-        function setThemeColor() {
-          let color = getThemeColor();
+        function setThemeColor(color) {
           document.documentElement.style.setProperty(
             "--app-theme-color",
             color,
           );
-          window.__APP_THEME_COLOR__ = color;
           setFaviconColor(color);
         }
         function setFaviconColor(color) {
@@ -155,7 +153,15 @@
             link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
           }
         }
-        setThemeColor();
+        function setThemeColorWithTime() {
+          let color = getThemeColor();
+          setThemeColor(color);
+        }
+        setThemeColorWithTime();
+        window.__setThemeColorWithRandom__ = () => {
+          const random = Math.floor(Math.random() * colorsList.length);
+          setThemeColor(colorsList[random]);
+        };
       })();
     </script>
     <script>

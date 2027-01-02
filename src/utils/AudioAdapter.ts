@@ -1,3 +1,4 @@
+
 interface AudioSong {
   url: string;
 }
@@ -6,6 +7,17 @@ interface AudioProgress {
   currentTime: number;
   duration: number;
   remainingTime: number;
+  percentage: number;
+}
+
+interface AudioBufferProgress {
+  /** 缓冲区间起始时间 */
+  start: number;
+
+  /** 缓冲区间结束时间 */
+  end: number;
+
+  /** 缓冲百分比 */
   percentage: number;
 }
 
@@ -21,9 +33,16 @@ class AudioAdapter {
     onError?: (e: MediaError) => void;
   } = {};
 
-  // 添加到 AudioAdapter 类中
+  private errorListener: (() => void) | null = null;
+
   private onTimeUpdateListener: (() => void) | null = null;
   private onDurationChangeListener: (() => void) | null = null;
+  private onBufferProgressListener: (() => void) | null = null;
+
+  constructor() {
+    this.audio = new Audio();
+    this.audio.preload = "auto";
+  }
 
   /**
    * 播放指定歌曲
@@ -51,12 +70,9 @@ class AudioAdapter {
     audio.src = song.url;
     audio.load();
 
-    try {
-      await audio.play();
-      return audio;
-    } catch (error) {
-      throw error;
-    }
+    await audio.play();
+
+    return audio;
   }
 
   /**
@@ -126,13 +142,18 @@ class AudioAdapter {
     onWaiting?: () => void;
     onError?: (e: MediaError) => void;
   }) {
-    // 先清理旧监听，避免重复绑定
     this.off();
 
     this.listeners = { ...params };
 
-    const { onPlay, onPause, onEnded, onPlaying, onWaiting, onError } =
-      this.listeners;
+    const {
+      onPlay,
+      onPause,
+      onEnded,
+      onPlaying,
+      onWaiting,
+      onError,
+    } = this.listeners;
 
     if (onPlay) {
       this.audio.addEventListener("play", onPlay);
@@ -155,11 +176,13 @@ class AudioAdapter {
     }
 
     if (onError) {
-      this.audio.addEventListener("error", () => {
+      this.errorListener = () => {
         if (this.audio.error) {
           onError(this.audio.error);
         }
-      });
+      };
+
+      this.audio.addEventListener("error", this.errorListener);
     }
   }
 
@@ -167,7 +190,13 @@ class AudioAdapter {
    * 移除事件监听
    */
   off() {
-    const { onPlay, onPause, onEnded, onPlaying, onWaiting } = this.listeners;
+    const {
+      onPlay,
+      onPause,
+      onEnded,
+      onPlaying,
+      onWaiting,
+    } = this.listeners;
 
     if (onPlay) {
       this.audio.removeEventListener("play", onPlay);
@@ -189,10 +218,20 @@ class AudioAdapter {
       this.audio.removeEventListener("waiting", onWaiting);
     }
 
+    if (this.errorListener) {
+      this.audio.removeEventListener("error", this.errorListener);
+      this.errorListener = null;
+    }
+
     this.listeners = {};
   }
 
+  /**
+   * 监听播放进度
+   */
   onProgress(callback: (progress: AudioProgress) => void) {
+    this.offProgress();
+
     const update = () => {
       const { currentTime, duration } = this.audio;
 
@@ -202,11 +241,11 @@ class AudioAdapter {
         currentTime,
         duration: validDuration,
         remainingTime: Math.max(0, validDuration - currentTime),
-        percentage: validDuration ? (currentTime / validDuration) * 100 : 0,
+        percentage: validDuration
+          ? (currentTime / validDuration) * 100
+          : 0,
       });
     };
-
-    this.offProgress();
 
     this.onTimeUpdateListener = update;
     this.onDurationChangeListener = update;
@@ -215,17 +254,17 @@ class AudioAdapter {
     this.audio.addEventListener("loadedmetadata", update);
     this.audio.addEventListener("durationchange", update);
 
-    // 立即同步一次，避免错过已经触发的 metadata 事件
+    // 立即同步一次
     update();
   }
 
+  /**
+   * 取消播放进度监听
+   */
   offProgress() {
     if (this.onTimeUpdateListener) {
       this.audio.removeEventListener("timeupdate", this.onTimeUpdateListener);
-      this.audio.removeEventListener(
-        "loadedmetadata",
-        this.onTimeUpdateListener,
-      );
+      this.audio.removeEventListener("loadedmetadata", this.onTimeUpdateListener);
     }
 
     if (this.onDurationChangeListener) {
@@ -239,9 +278,98 @@ class AudioAdapter {
     this.onDurationChangeListener = null;
   }
 
-  constructor() {
-    this.audio = new Audio();
-    this.audio.preload = "auto";
+  /**
+   * 监听音频缓冲进度
+   */
+  onBufferProgress(callback: (progress: AudioBufferProgress) => void) {
+    this.offBufferProgress();
+
+    const update = () => {
+      const { audio } = this;
+      const duration = audio.duration;
+      const buffered = audio.buffered;
+
+      if (
+        !Number.isFinite(duration) ||
+        duration <= 0 ||
+        buffered.length === 0
+      ) {
+        callback({
+          start: 0,
+          end: 0,
+          percentage: 0,
+        });
+        return;
+      }
+
+      const currentTime = audio.currentTime;
+
+      // 优先获取当前播放位置所在的缓冲区间
+      let rangeIndex = -1;
+
+      for (let i = 0; i < buffered.length; i++) {
+        if (
+          currentTime >= buffered.start(i) &&
+          currentTime <= buffered.end(i)
+        ) {
+          rangeIndex = i;
+          break;
+        }
+      }
+
+      // 如果当前播放位置不在缓冲区间，取最后一个缓冲区间
+      if (rangeIndex === -1) {
+        rangeIndex = buffered.length - 1;
+      }
+
+      const start = buffered.start(rangeIndex);
+      const end = buffered.end(rangeIndex);
+
+      callback({
+        start,
+        end,
+        percentage: Math.min(100, (end / duration) * 100),
+      });
+    };
+
+    this.onBufferProgressListener = update;
+
+    this.audio.addEventListener("progress", update);
+    this.audio.addEventListener("loadedmetadata", update);
+    this.audio.addEventListener("durationchange", update);
+    this.audio.addEventListener("timeupdate", update);
+
+    // 立即同步一次
+    update();
+  }
+
+  /**
+   * 取消缓冲进度监听
+   */
+  offBufferProgress() {
+    if (!this.onBufferProgressListener) return;
+
+    this.audio.removeEventListener(
+      "progress",
+      this.onBufferProgressListener,
+    );
+
+    this.audio.removeEventListener(
+      "loadedmetadata",
+      this.onBufferProgressListener,
+    );
+
+    this.audio.removeEventListener(
+      "durationchange",
+      this.onBufferProgressListener,
+    );
+
+    this.audio.removeEventListener(
+      "timeupdate",
+      this.onBufferProgressListener,
+    );
+
+    this.onBufferProgressListener = null;
   }
 
   /**
@@ -249,6 +377,8 @@ class AudioAdapter {
    */
   destroy() {
     this.off();
+    this.offProgress();
+    this.offBufferProgress();
 
     this.audio.pause();
     this.audio.removeAttribute("src");

@@ -56,16 +56,5 @@ export function Lyrics() {
     }
   }, [isPlaying]);
 
-  if (!lyrics || !id) {
-    return (
-      <div
-        title="歌词为空"
-        className="lyrics-container flex flex-col items-center justify-center text-[#FFFFFF4D]"
-      >
-        <span>暂无歌词</span>
-      </div>
-    );
-  }
-
   return <div ref={containerRef} className="lyrics-container" />;
 }
