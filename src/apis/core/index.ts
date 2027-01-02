@@ -1,4 +1,4 @@
-import { toast } from "@/utils/toast";
+// import { toast } from "@/utils/toast";
 
 type ApiMethod = "GET" | "POST";
 type ResponseType = "json" | "text";
@@ -115,6 +115,7 @@ async function sendRequest<T>(
     return await requestApi(payload);
   } catch (error) {
     const description = getErrorMessage(error);
+    console.error(description)
     // 相同错误在自动重试时更新原提示，避免重复叠放。
     // toast.error({
     //   id: `api-error:${description}`,

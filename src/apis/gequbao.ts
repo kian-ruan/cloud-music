@@ -169,7 +169,6 @@ export async function getMusicUrlByGequbao(
     const { img, key } = data ?? {};
     // 弹框展示验证码，用户输入验证码后，调用getPlayUrl({captcha_id, captcha_value})
     const captchaCode = await captchaOCR.recognize(img);
-    console.log("rjq ~ getMusicUrlByGequbao ~ captchaCode:", captchaCode)
     captchaOCR.destroy()
     const { code, data: resData } = await getPlayUrl({ captchaCode, key });
     const { url } = resData ?? {};

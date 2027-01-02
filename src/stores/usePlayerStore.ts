@@ -134,7 +134,7 @@ const createPlayerState: StateCreator<PlayerState> = (set, get) => {
         toast.error({
           description: "当前歌曲无法播放,请更换其他歌曲",
           onClose() {
-            
+            get().next();
           },
         });
         return;
