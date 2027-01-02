@@ -225,6 +225,7 @@
   height: 100%;
   z-index: 1;
   background: #ffffff20;
+  border-radius: 10px;
 }
 
 .audio-progress progress {
@@ -243,7 +244,8 @@
 }
 
 .audio-progress progress::-webkit-progress-value {
-  background: color-mix(in srgb, var(--app-theme-color) 66%, transparent);
+  background: var(--app-theme-color);
+  border-radius: 10px;
 }
 /* 播放控制 */
 .player-controls {
